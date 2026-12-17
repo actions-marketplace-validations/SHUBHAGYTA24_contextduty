@@ -9,6 +9,31 @@ ContextDuty uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-16
+
+### Added
+- **Decode-then-scan.** Base64, base64url, hex and URL-encoded tokens are decoded (up
+  to two levels) and scanned with the same detectors, in every path: `scan`, `redact`,
+  agent hooks, the proxy, `scrub`, the MCP server and `protect`. An encoded secret is
+  reported at the token's location under the matching detector, follows that
+  detector's mode and allow-patterns, and gets the same mask as the plain value. Only
+  readable decodings count. Cost is capped per token (16–512 characters, entropy
+  pre-filter), per line (64 attempts) and per scan (64 KiB budget,
+  `CONTEXTDUTY_DECODE_BUDGET`); decodings are cached. Policy key `decode_encoded`
+  (default `true`) turns it off.
+- **`partial_secret` detector** for partly masked copies next to a key name
+  (`api_key = sk_live_4eC3****7dc`). Defaults to `warn` regardless of the global mode.
+- Labelled test corpus (`tests/encoded_corpus.py`): 28 planted variants, all found;
+  23 lookalikes, no false positives across 4,600 randomized scans.
+
+### Fixed
+- `pip install 'contextduty[presidio]'` (and `[nlp]`, `[all]`) failed on PyPI: the
+  extras required `en-core-web-sm`, which is published on GitHub, not PyPI. The extras
+  now install spaCy only; download the model once with
+  `python -m spacy download en_core_web_sm`, as the NLP error message already says.
+- When two masked matches overlap, redaction now masks their combined span instead of
+  leaving the tail of the shorter one in the output.
+
 ### Changed
 - **MCP tool definitions rewritten** so agents can pick and call the right tool:
   each description now says what is detected, what comes back, when to use which
@@ -17,6 +42,13 @@ ContextDuty uses [Semantic Versioning](https://semver.org/).
   `outputPath`, and that a missing `policyPath` falls back to the default policy.
 - MCP tools now declare `outputSchema` (matching their `structuredContent`) and
   annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
+- PyPI summary rewritten to say what the tool does.
+- 61 detectors (was 60).
+
+### Stats
+- 611 tests
+
+---
 
 ## [2.5.0] — 2026-12-16
 
